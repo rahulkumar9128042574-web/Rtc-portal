@@ -107,7 +107,6 @@
 
       <!-- Student Form -->
       <form id="student-login-form" class="hidden p-6 space-y-4">
-        <p class="text-xs text-slate-500 text-center">केवल देखने के लिए (Read-Only): छात्र अपनी फीस, नोट्स, उपस्थिति और रिजल्ट देख सकते हैं, बदलाव नहीं कर सकते।</p>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">छात्र लॉगिन कोड (5–6 अंक)</label>
           <input id="login-stu-code" type="text" inputmode="numeric" minlength="5" maxlength="6" required placeholder="जैसे: 101234" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 font-mono tracking-wider" />
@@ -269,10 +268,10 @@
         <!-- Dedicated Class Sections: 8th, 9th, 10th -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm sm:text-base font-bold text-slate-900">कक्षा सेक्शन (Class 8th, 9th, 10th)</h3>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">कक्षा सेक्शन (Class 8th, 9th, 10th, 12th)</h3>
             <span class="text-[11px] font-medium text-slate-500">डिटेल्स • नोट्स • फीस</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <button type="button" data-open-classhub="8" class="text-left bg-white hover:bg-indigo-50/50 rounded-2xl p-4 border border-slate-200 border-l-4 border-l-indigo-600 shadow-sm hover:shadow-md transition">
               <div class="flex items-center justify-between">
                 <span class="text-base font-bold text-indigo-950">कक्षा 8th</span>
@@ -296,6 +295,14 @@
               </div>
               <p id="chub-card-10-meta" class="text-xs text-slate-600 mt-1.5">नोट्स: 0</p>
               <p id="chub-card-10-fee" class="faculty-hide text-xs font-semibold text-emerald-700 mt-1">जमा: ₹0 • बकाया: ₹0</p>
+            </button>
+            <button type="button" data-open-classhub="12" class="text-left bg-white hover:bg-purple-50/50 rounded-2xl p-4 border border-slate-200 border-l-4 border-l-purple-600 shadow-sm hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-base font-bold text-purple-950">कक्षा 12th</span>
+                <span id="chub-card-12-cnt" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900">0 छात्र</span>
+              </div>
+              <p id="chub-card-12-meta" class="text-xs text-slate-600 mt-1.5">नोट्स: 0</p>
+              <p id="chub-card-12-fee" class="faculty-hide text-xs font-semibold text-emerald-700 mt-1">जमा: ₹0 • बकाया: ₹0</p>
             </button>
           </div>
         </div>
@@ -442,10 +449,11 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button type="button" data-chub-pick="8" class="chub-pick-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition bg-white text-slate-700 border-slate-300">कक्षा 8th</button>
           <button type="button" data-chub-pick="9" class="chub-pick-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition bg-white text-slate-700 border-slate-300">कक्षा 9th</button>
           <button type="button" data-chub-pick="10" class="chub-pick-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition bg-blue-900 text-white border-blue-900">कक्षा 10th</button>
+          <button type="button" data-chub-pick="12" class="chub-pick-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition bg-white text-slate-700 border-slate-300">कक्षा 12th</button>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -570,6 +578,10 @@
           </div>
         </div>
         <div id="fee-schedule-banner" class="rounded-2xl border px-4 py-3 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2"></div>
+        <label class="flex items-center justify-between gap-3 bg-indigo-50/70 border border-indigo-200 rounded-xl px-4 py-2.5 text-xs text-indigo-950 cursor-pointer">
+          <span><strong>ऑटो मासिक फीस चालू (फ़रवरी 2027 से):</strong> जनवरी 2027 की फीस सुरक्षित है। 1 फ़रवरी 2027 से हर महीने की 1 तारीख को बचा बकाया ड्यूज में जुड़कर मासिक फीस अपने-आप लागू होगी।</span>
+          <input id="toggle-auto-monthly-fee" type="checkbox" checked class="w-4 h-4 rounded text-indigo-700 shrink-0" />
+        </label>
 
         <!-- Class-wise Separate Fee Sections -->
         <div id="fee-class-pills" class="flex flex-wrap gap-2">
@@ -760,6 +772,30 @@
           <button id="btn-open-add-note" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-sm">
             <i data-lucide="file-plus-2" class="w-4 h-4"></i> नया नोट्स जोड़ें
           </button>
+        </div>
+
+        <!-- Class Pills -->
+        <div id="note-class-pills" class="flex flex-wrap gap-2">
+          <button type="button" data-note-cls-pill="all" class="note-cls-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-blue-900 text-white border-blue-900 shadow-sm">सभी कक्षाएँ</button>
+          <button type="button" data-note-cls-pill="6" class="note-cls-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-300">कक्षा 6</button>
+          <button type="button" data-note-cls-pill="7" class="note-cls-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-300">कक्षा 7</button>
+          <button type="button" data-note-cls-pill="8" class="note-cls-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-300">कक्षा 8</button>
+          <button type="button" data-note-cls-pill="9" class="note-cls-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-300">कक्षा 9</button>
+          <button type="button" data-note-cls-pill="10" class="note-cls-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-300">कक्षा 10</button>
+          <button type="button" data-note-cls-pill="11" class="note-cls-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-300">कक्षा 11</button>
+          <button type="button" data-note-cls-pill="12" class="note-cls-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-300">कक्षा 12</button>
+        </div>
+
+        <!-- Per-Class Subject Folder Bar -->
+        <div id="note-subject-bar" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p id="note-subject-bar-title" class="text-xs sm:text-sm font-bold text-slate-900">📚 विषय (Subject) चुनें या नया विषय बनाएँ</p>
+            <div class="flex items-center gap-2">
+              <input id="new-subject-input" type="text" placeholder="नया विषय लिखें (जैसे: अर्थशास्त्र)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl w-48 sm:w-56" />
+              <button type="button" id="btn-add-class-subject" class="px-3 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold shrink-0">+ विषय जोड़ें</button>
+            </div>
+          </div>
+          <div id="note-subject-pills" class="flex flex-wrap gap-2"></div>
         </div>
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
@@ -1139,7 +1175,7 @@ service cloud.firestore {
           <img id="stu-header-avatar-img" src="" alt="Rahul sir" class="w-10 h-10 rounded-full object-cover object-top border-2 border-amber-400 shrink-0 shadow-sm bg-slate-800" />
           <div class="min-w-0">
             <h1 id="stu-portal-brand" class="text-sm sm:text-base font-bold truncate">रामानुजन कोचिंग सेंटर</h1>
-            <p id="stu-portal-welcome" class="text-xs text-blue-200 truncate">छात्र पोर्टल (केवल देखने के लिए)</p>
+            <p id="stu-portal-welcome" class="text-xs text-blue-200 truncate">छात्र पोर्टल</p>
           </div>
         </div>
         <button id="btn-logout-student" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center gap-1 shrink-0">
@@ -1469,7 +1505,7 @@ service cloud.firestore {
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">नोट्स सामग्री *</label>
-          <textarea id="note-content" required rows="6" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
+          <textarea id="note-content" rows="5" placeholder="नोट्स विवरण (PDF या फ़ोटो डालने पर वैकल्पिक)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">फ़ोटो अपलोड करें (हैंडराइटिंग / बोर्ड फ़ोटो — वैकल्पिक)</label>
@@ -1486,7 +1522,18 @@ service cloud.firestore {
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">PDF / YouTube / Drive लिंक (वैकल्पिक)</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">PDF फ़ाइल सीधे अपलोड करें (अधिकतम 1 MB — वैकल्पिक)</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-xs font-semibold cursor-pointer transition">
+              <i data-lucide="file-up" class="w-4 h-4"></i> PDF चुनें (≤ 1 MB)
+              <input id="note-pdf-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+            </label>
+            <button type="button" id="btn-remove-note-pdf" class="hidden px-3 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">PDF हटाएँ</button>
+            <span id="note-pdf-status" class="text-[11px] text-slate-500">सीधे वेबसाइट से खुलेगा व डाउनलोड होगा</span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">PDF / YouTube / Drive लिंक (1 MB से बड़ी फ़ाइल के लिए — वैकल्पिक)</label>
           <input id="note-link" type="url" placeholder="https://..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
         </div>
         <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
@@ -1549,6 +1596,19 @@ service cloud.firestore {
             <button type="button" id="btn-nv-zoom" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">🔍 ज़ूम / बड़ा देखें</button>
             <a id="btn-nv-download" href="#" download="rtc_note_photo.jpg" class="px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-xs font-semibold">⬇ फ़ोटो डाउनलोड करें</a>
           </div>
+        </div>
+        <div id="nv-uploaded-pdf-wrap" class="hidden rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-rose-950 flex items-center gap-1.5">
+              <span>📄</span><span id="nv-uploaded-pdf-name">PDF फ़ाइल</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-nv-open-pdf" class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-100 text-rose-900 border border-rose-200 text-xs font-semibold">👁 PDF खोलें</button>
+              <button type="button" id="btn-nv-dl-pdf" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">⬇ डाउनलोड PDF</button>
+            </div>
+          </div>
+          <p id="nv-uploaded-pdf-msg" class="text-[11px] text-rose-800 hidden">PDF लोड हो रहा है...</p>
+          <iframe id="nv-uploaded-pdf-frame" src="" class="hidden w-full h-[55vh] rounded-lg border border-rose-200 bg-white" title="Uploaded PDF Viewer"></iframe>
         </div>
         <div id="nv-content" class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
         <div id="nv-link-wrap" class="hidden mt-5 pt-4 border-t border-slate-100 space-y-3">
@@ -1847,7 +1907,9 @@ service cloud.firestore {
         phone: '',
         pin: '1234',
         facultyPin: '5678',
-        monthLabel: 'दिसंबर 2026',
+        monthLabel: 'जनवरी 2027',
+        autoMonthlyFee: true,
+        lastAutoMonthKey: '2027-01',
         profilePhoto: '',
         classFees: { '6': 350, '7': 350, '8': 400, '9': 500, '10': 600, '11': 700, '12': 800 }
       },
@@ -1997,6 +2059,50 @@ service cloud.firestore {
         if (fbNotesPhotos[n.id]) n.photo = fbNotesPhotos[n.id];
       });
     }
+    const PDF_MAX_BYTES = 1024 * 1024; // 1 MB max direct upload
+    const PDF_CHUNK_SIZE = 500000;
+    let pendingNotePdf = null; // { dataUrl, name, size, changed, removed }
+    let activeNvPdfBlobUrl = '';
+    let activeNvPdfMeta = null;
+
+    function formatFileKB(bytes) {
+      const b = Number(bytes) || 0;
+      return b >= 1024 * 1024 ? `${(b / (1024 * 1024)).toFixed(2)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+    }
+
+    async function syncNotePdfToCloud(noteId, pdfDataUrl, pdfName, pdfSize) {
+      if (!fbConnected || !fbDb || (currentUser?.role !== 'admin' && currentUser?.role !== 'faculty')) return 0;
+      const col = fbDb.collection(FB_DOC_COLLECTION).doc(FB_DOC_ID).collection('note_pdfs');
+      try {
+        const existing = await col.where('noteId', '==', noteId).get();
+        await Promise.all(existing.docs.map(d => d.ref.delete()));
+      } catch (e) { console.warn('Old PDF cleanup skipped:', e); }
+      if (!pdfDataUrl) return 0;
+      const chunks = [];
+      for (let i = 0; i < pdfDataUrl.length; i += PDF_CHUNK_SIZE) {
+        chunks.push(pdfDataUrl.slice(i, i + PDF_CHUNK_SIZE));
+      }
+      await Promise.all(chunks.map((chunk, idx) =>
+        col.doc(`${noteId}_${idx}`).set({
+          noteId, idx, total: chunks.length, data: chunk, name: pdfName || 'notes.pdf', size: pdfSize || 0, updatedAt: new Date().toISOString()
+        })
+      ));
+      return chunks.length;
+    }
+
+    async function fetchNotePdfBlobUrl(noteId, chunkCount) {
+      if (!fbConnected || !fbDb) throw new Error('Firebase कनेक्ट नहीं है।');
+      const col = fbDb.collection(FB_DOC_COLLECTION).doc(FB_DOC_ID).collection('note_pdfs');
+      const snaps = await Promise.all(
+        Array.from({ length: chunkCount }, (_, i) => col.doc(`${noteId}_${i}`).get())
+      );
+      const dataUrl = snaps.map(sn => sn.exists ? (sn.data().data || '') : '').join('');
+      if (!dataUrl || !dataUrl.startsWith('data:')) throw new Error('PDF डेटा नहीं मिला।');
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      return URL.createObjectURL(blob);
+    }
+
 
     function updateSyncBadge(connected, labelText) {
       fbConnected = connected;
@@ -2058,7 +2164,7 @@ service cloud.firestore {
               };
               mergeNotePhotos();
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-              if (currentUser?.role === 'admin') renderAll();
+              if (currentUser?.role === 'admin') { autoMonthlyFeeRollover(); scheduleRenderAll(); }
               else if (currentUser?.role === 'student') renderStudentPortal();
             }
           } else if (manualTrigger) {
@@ -2175,6 +2281,43 @@ service cloud.firestore {
       if (p > 0 && p < total) return 'partial';
       return 'unpaid';
     }
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function autoMonthlyFeeRollover() {
+      if (!state.settings) state.settings = {};
+      if (state.settings.autoMonthlyFee === false) return false;
+      if (currentUser?.role !== 'admin') return false;
+      const curKey = getCurrentMonthKey();
+      const lastKey = String(state.settings.lastAutoMonthKey || '').trim();
+      if (!lastKey) {
+        // January 2027 fees are already entered by teacher — skip Jan 2027, start auto-rollover from Feb 2027!
+        state.settings.lastAutoMonthKey = curKey <= '2027-01' ? '2027-01' : curKey;
+        if (curKey <= '2027-01' && (!state.settings.monthLabel || state.settings.monthLabel === 'दिसंबर 2026')) {
+          state.settings.monthLabel = 'जनवरी 2027';
+        }
+        saveState();
+        return false;
+      }
+      if (lastKey >= curKey) return false;
+      const months = ['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+      const now = new Date();
+      const newLabel = `${months[now.getMonth()]} ${now.getFullYear()}`;
+      state.settings.monthLabel = newLabel;
+      state.settings.lastAutoMonthKey = curKey;
+      state.students.forEach(st => {
+        st.prevDue = getStudentRemainingDue(st);
+        st.paidFee = 0;
+        st.feeMonth = newLabel;
+      });
+      state.reminderSent = {};
+      saveState();
+      showToast(`🎉 नया महीना (${newLabel}) अपने-आप शुरू हुआ! सभी छात्रों का बकाया ड्यूज में जुड़ गया है।`);
+      return true;
+    }
+
 
     function feeStatusBadge(st) {
       if (st === 'paid') return '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">पूरा जमा</span>';
@@ -2373,7 +2516,7 @@ service cloud.firestore {
         const tLabel = document.querySelector('#teacher-login-form label');
         if (tLabel) tLabel.textContent = 'विषय शिक्षक (Faculty) PIN';
       }
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     const FACULTY_TABS = ['classhub', 'students', 'attendance', 'marks', 'notes', 'quiz', 'homework', 'syllabus', 'timetable', 'notices'];
@@ -2416,7 +2559,7 @@ service cloud.firestore {
       document.getElementById('admin-shell').classList.add('hidden');
       document.getElementById('student-shell').classList.remove('hidden');
       renderStudentPortal();
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     document.getElementById('role-tab-teacher').addEventListener('click', () => {
@@ -2647,7 +2790,7 @@ service cloud.firestore {
         </div>
       `).join('') : '<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500">कोई नई सूचना नहीं है।</div>';
 
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     document.querySelectorAll('.student-nav-btn').forEach(btn => {
@@ -2708,26 +2851,58 @@ service cloud.firestore {
       } catch (_) {}
     }
 
+
+    let _iconRafId = 0;
+    function refreshIconsSmooth() {
+      if (!window.lucide) return;
+      if (_iconRafId) return;
+      _iconRafId = requestAnimationFrame(() => {
+        _iconRafId = 0;
+        try { lucide.createIcons(); } catch (_) {}
+      });
+    }
+
+    function debounceFn(fn, wait = 140) {
+      let t = 0;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), wait);
+      };
+    }
+
+    let _renderAllRaf = 0;
+    function scheduleRenderAll() {
+      if (_renderAllRaf) return;
+      _renderAllRaf = requestAnimationFrame(() => {
+        _renderAllRaf = 0;
+        renderAll();
+      });
+    }
+
     function renderAll() {
       applyAvatars();
       document.getElementById('header-brand-name').textContent = state.settings.name;
       document.getElementById('header-brand-sub').textContent = `संचालक: ${state.settings.teacher} • एडमिन पैनल • कक्षा 6–12`;
       document.getElementById('current-month-badge').textContent = state.settings.monthLabel;
       document.getElementById('footer-brand').textContent = `© 2026 ${state.settings.name} • बिहार बोर्ड & CBSE`;
+      const isVisible = id => {
+        const el = document.getElementById(id);
+        return Boolean(el && !el.classList.contains('hidden'));
+      };
       renderDashboard();
-      renderStudents();
-      renderFees();
-      renderAttendance();
-      renderMarks();
-      renderNotes();
-      renderQuizzes();
-      renderHomework();
-      renderTimetable();
-      renderNotices();
-      renderSettings();
-      if (typeof renderSyllabus === 'function') renderSyllabus();
-      if (typeof renderClassHub === 'function') renderClassHub(activeHubClass);
-      if (window.lucide) lucide.createIcons();
+      if (isVisible('tab-students')) renderStudents();
+      if (isVisible('tab-fees')) renderFees();
+      if (isVisible('tab-attendance')) renderAttendance();
+      if (isVisible('tab-marks')) renderMarks();
+      if (isVisible('tab-notes')) renderNotes();
+      if (isVisible('tab-quiz')) renderQuizzes();
+      if (isVisible('tab-homework')) renderHomework();
+      if (isVisible('tab-timetable')) renderTimetable();
+      if (isVisible('tab-notices')) renderNotices();
+      if (isVisible('tab-share')) renderSettings();
+      if (isVisible('tab-syllabus') && typeof renderSyllabus === 'function') renderSyllabus();
+      if (isVisible('tab-classhub') && typeof renderClassHub === 'function') renderClassHub(activeHubClass);
+      refreshIconsSmooth();
     }
 
     function renderDashboard() {
@@ -2784,7 +2959,7 @@ service cloud.firestore {
       `).join('') : '<p class="text-sm text-slate-500 bg-slate-50 rounded-xl p-3">अभी कोई सूचना नहीं है।</p>';
 
       renderCharts(paidCount, partialCount, unpaidCount);
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     function renderCharts(paidCount, partialCount, unpaidCount) {
@@ -2858,11 +3033,13 @@ service cloud.firestore {
           </tr>
         `;
       }).join('');
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     function renderFees() {
       renderFeeScheduleBanner();
+      const autoChk = document.getElementById('toggle-auto-monthly-fee');
+      if (autoChk) autoChk.checked = state.settings.autoMonthlyFee !== false;
       const q = (document.getElementById('fee-search').value || '').trim().toLowerCase();
       const stFilter = document.getElementById('fee-status-filter').value;
       const clsFilter = document.getElementById('fee-class-filter').value;
@@ -2926,7 +3103,7 @@ service cloud.firestore {
             </div>
           `).join('')
         : '<p class="text-slate-500 py-3">अभी कोई भुगतान इतिहास नहीं है।</p>';
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     function renderAttendance() {
@@ -3013,31 +3190,90 @@ service cloud.firestore {
           </tr>
         `;
       }).join('');
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     const NOTE_PHOTO_TTL_DAYS = 7;
 
     function pruneExpiredNotePhotos(shouldSave = true) {
-      if (!Array.isArray(state.notes) || !state.notes.length) return 0;
-      let cleaned = 0;
-      const now = Date.now();
-      state.notes.forEach(n => {
-        if (!n.photo && !n.hasPhoto) return;
-        const ts = n.updatedAtMs || (n.updatedAt ? new Date(n.updatedAt + 'T00:00:00').getTime() : now);
-        const ageDays = Math.floor((now - ts) / (24 * 60 * 60 * 1000));
-        if (ageDays >= NOTE_PHOTO_TTL_DAYS) {
-          n.photo = '';
-          n.hasPhoto = false;
-          n.photoAutoCleared = true;
-          cleaned++;
-          if (typeof deleteNotePhotoFromCloud === 'function') {
-            try { deleteNotePhotoFromCloud(n.id); } catch (_) {}
-          }
-        }
-      });
-      if (cleaned > 0 && shouldSave) saveState();
-      return cleaned;
+      // Auto-delete disabled per user request: note photos stay permanently until manually deleted.
+      return 0;
+    }
+
+
+    const DEFAULT_NOTE_SUBJECTS = ['गणित', 'विज्ञान', 'भौतिकी', 'रसायन विज्ञान', 'जीव विज्ञान', 'हिंदी', 'अंग्रेज़ी', 'संस्कृत', 'सामाजिक विज्ञान', 'अन्य'];
+
+    function getClassSubjects(cls) {
+      if (!state.settings) state.settings = {};
+      if (!state.settings.classSubjects || typeof state.settings.classSubjects !== 'object') state.settings.classSubjects = {};
+      if (cls === 'all') {
+        const set = new Set(DEFAULT_NOTE_SUBJECTS);
+        Object.values(state.settings.classSubjects).forEach(arr => {
+          if (Array.isArray(arr)) arr.forEach(x => { if (x) set.add(x); });
+        });
+        state.notes.forEach(n => { if (n.subject) set.add(n.subject); });
+        return Array.from(set);
+      }
+      const key = String(cls);
+      const custom = Array.isArray(state.settings.classSubjects[key]) ? state.settings.classSubjects[key] : [];
+      const set = new Set([...DEFAULT_NOTE_SUBJECTS, ...custom]);
+      state.notes.filter(n => String(n.className) === key).forEach(n => { if (n.subject) set.add(n.subject); });
+      return Array.from(set);
+    }
+
+    function syncNoteSubjectSelects(clsVal, selectedSubj = '') {
+      const target = document.getElementById('note-subject');
+      if (!target) return;
+      const list = getClassSubjects(clsVal || '10');
+      target.innerHTML = list.map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join('');
+      if (selectedSubj && list.includes(selectedSubj)) target.value = selectedSubj;
+    }
+
+    function renderNoteSubjectBar(cls, curSubj) {
+      const barTitle = document.getElementById('note-subject-bar-title');
+      if (barTitle) {
+        barTitle.textContent = cls === 'all'
+          ? '📚 विषय (Subject) फ़ोल्डर — नया विषय जोड़ने के लिए पहले ऊपर कोई कक्षा चुनें'
+          : `📚 कक्षा ${cls} के विषय (Subject) फ़ोल्डर`;
+      }
+      const inp = document.getElementById('new-subject-input');
+      const addBtn = document.getElementById('btn-add-class-subject');
+      const disabled = cls === 'all';
+      if (inp) inp.disabled = disabled;
+      if (addBtn) {
+        addBtn.disabled = disabled;
+        addBtn.className = disabled
+          ? 'px-3 py-1.5 rounded-xl bg-slate-200 text-slate-500 text-xs font-semibold shrink-0 cursor-not-allowed'
+          : 'px-3 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold shrink-0';
+      }
+      const pills = document.getElementById('note-subject-pills');
+      if (!pills) return;
+      const scopedNotes = cls === 'all' ? state.notes : state.notes.filter(n => String(n.className) === String(cls));
+      const subjects = getClassSubjects(cls);
+      const customList = (cls !== 'all' && state.settings.classSubjects && Array.isArray(state.settings.classSubjects[String(cls)]))
+        ? state.settings.classSubjects[String(cls)] : [];
+
+      const allBtn = `<button type="button" data-note-subj-pill="all" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${curSubj === 'all' ? 'bg-indigo-700 text-white border-indigo-700 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'}">सभी विषय (${scopedNotes.length})</button>`;
+      const subBtns = subjects.map(sub => {
+        const cnt = scopedNotes.filter(n => n.subject === sub).length;
+        const active = curSubj === sub;
+        const isCustom = customList.includes(sub);
+        return `<span class="inline-flex items-center rounded-xl border transition ${active ? 'bg-indigo-700 text-white border-indigo-700 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50'}">
+          <button type="button" data-note-subj-pill="${escapeHtml(sub)}" class="px-3 py-1.5 text-xs font-semibold">${escapeHtml(sub)} (${cnt})</button>
+          ${isCustom ? `<button type="button" data-del-class-subj="${escapeHtml(sub)}" title="विषय हटाएँ" class="pr-2 pl-0.5 text-xs font-bold ${active ? 'text-rose-200 hover:text-white' : 'text-rose-500 hover:text-rose-700'}">×</button>` : ''}
+        </span>`;
+      }).join('');
+      const quickAddBtn = (cls !== 'all' && curSubj !== 'all')
+        ? `<button type="button" id="btn-quick-note-in-subj" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">+ “${escapeHtml(curSubj)}” में नोट्स डालें</button>`
+        : '';
+      pills.innerHTML = allBtn + subBtns + quickAddBtn;
+
+      const sf = document.getElementById('note-subject-filter');
+      if (sf) {
+        const prev = curSubj;
+        sf.innerHTML = `<option value="all">सभी विषय</option>` + subjects.map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join('');
+        sf.value = subjects.includes(prev) || prev === 'all' ? prev : 'all';
+      }
     }
 
     function renderNotes() {
@@ -3045,6 +3281,13 @@ service cloud.firestore {
       const q = (document.getElementById('note-search').value || '').trim().toLowerCase();
       const cls = document.getElementById('note-class-filter').value;
       const subj = document.getElementById('note-subject-filter').value;
+      document.querySelectorAll('.note-cls-pill').forEach(p => {
+        const active = p.dataset.noteClsPill === String(cls);
+        p.className = active
+          ? 'note-cls-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-blue-900 text-white border-blue-900 shadow-sm'
+          : 'note-cls-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+      });
+      renderNoteSubjectBar(cls, subj);
       const list = state.notes.filter(n => {
         if (cls !== 'all' && String(n.className) !== cls) return false;
         if (subj !== 'all' && n.subject !== subj) return false;
@@ -3060,11 +3303,12 @@ service cloud.firestore {
               <div class="flex flex-wrap gap-1.5">
                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800">कक्षा ${escapeHtml(n.className)}</span>
                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(n.subject)}</span>
+                ${n.pdfChunks > 0 ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">📄 PDF</span>' : ''}
               </div>
               ${n.pinned ? '<span>📌</span>' : ''}
             </div>
             <h3 class="font-bold text-slate-900 text-base mb-2">${escapeHtml(n.title)}</h3>
-            ${n.photo ? `<img src="${n.photo}" alt="नोट्स फ़ोटो" class="w-full h-36 object-cover rounded-xl border border-slate-200 mb-2 bg-slate-50" />` : ''}
+            ${n.photo ? `<img src="${n.photo}" alt="नोट्स फ़ोटो" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl border border-slate-200 mb-2 bg-slate-50" />` : ''}
             <p class="text-xs sm:text-sm text-slate-600 line-clamp-4 whitespace-pre-line">${escapeHtml(n.content)}</p>
           </div>
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -3077,7 +3321,7 @@ service cloud.firestore {
           </div>
         </article>
       `).join('');
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     const AUTO_EXP_RULES = [
@@ -3204,24 +3448,12 @@ service cloud.firestore {
     }
 
     function getQuizExpiryLabel(qz) {
-      const left = QUIZ_TTL_DAYS - getQuizAgeDays(qz);
-      if (left <= 0) return '⏳ आज आखिरी दिन';
-      if (left === 1) return '⏳ कल ऑटो-हटेगा';
-      return `⏳ ${left} दिन में ऑटो-हटेगा`;
+      return '✅ हमेशा सुरक्षित';
     }
 
     function pruneExpiredQuizzes(shouldSave = true) {
-      if (!Array.isArray(state.quizzes) || !state.quizzes.length) return 0;
-      const before = state.quizzes.length;
-      state.quizzes = state.quizzes.filter(qz => {
-        if (!qz.createdAt && !qz.createdAtMs) return true;
-        return getQuizAgeDays(qz) < QUIZ_TTL_DAYS;
-      });
-      const removed = before - state.quizzes.length;
-      if (removed > 0 && shouldSave) {
-        saveState();
-      }
-      return removed;
+      // Auto-delete disabled per user request: MCQ quizzes stay permanently until manually deleted.
+      return 0;
     }
 
     function renderQuizzes() {
@@ -3245,7 +3477,7 @@ service cloud.firestore {
         </div>
       `).join('');
       renderQuizAttempts();
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     function renderQuizAttempts() {
@@ -3376,7 +3608,7 @@ service cloud.firestore {
           <button data-action="delete-hw" data-id="${escapeHtml(h.id)}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
         </div>
       `).join('');
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     function renderTimetable() {
@@ -3414,7 +3646,7 @@ service cloud.firestore {
           </div>
         `;
       }).join('');
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     function renderNotices() {
@@ -3432,7 +3664,7 @@ service cloud.firestore {
           <p class="text-[11px] text-slate-400">जारी तिथि: ${escapeHtml(nt.date)}</p>
         </div>
       `).join('');
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     function renderSettings() {
@@ -3589,8 +3821,10 @@ service cloud.firestore {
       document.getElementById('note-modal-title').textContent = note ? 'नोट्स एडिट करें' : 'नया नोट्स जोड़ें';
       document.getElementById('note-id').value = note ? note.id : '';
       document.getElementById('note-title').value = note ? note.title : '';
-      document.getElementById('note-class').value = note ? note.className : '10';
-      document.getElementById('note-subject').value = note ? note.subject : 'गणित';
+      const initCls = note ? note.className : (document.getElementById('note-class-filter')?.value !== 'all' ? document.getElementById('note-class-filter').value : '10');
+      const initSubj = note ? note.subject : (document.getElementById('note-subject-filter')?.value !== 'all' ? document.getElementById('note-subject-filter').value : 'गणित');
+      document.getElementById('note-class').value = initCls;
+      syncNoteSubjectSelects(initCls, initSubj);
       document.getElementById('note-content').value = note ? note.content : '';
       document.getElementById('note-link').value = note ? (note.link || '') : '';
       document.getElementById('note-pinned').checked = note ? Boolean(note.pinned) : false;
@@ -3603,6 +3837,18 @@ service cloud.firestore {
       } else {
         document.getElementById('note-photo-preview-wrap').classList.add('hidden');
         document.getElementById('btn-remove-note-photo').classList.add('hidden');
+      }
+      pendingNotePdf = null;
+      const pdfInp = document.getElementById('note-pdf-input');
+      if (pdfInp) pdfInp.value = '';
+      const pdfStatus = document.getElementById('note-pdf-status');
+      const pdfRem = document.getElementById('btn-remove-note-pdf');
+      if (note && note.pdfChunks > 0) {
+        if (pdfStatus) pdfStatus.textContent = `मौजूदा PDF: ${note.pdfName || 'notes.pdf'} (${formatFileKB(note.pdfSize)})`;
+        if (pdfRem) pdfRem.classList.remove('hidden');
+      } else {
+        if (pdfStatus) pdfStatus.textContent = 'सीधे वेबसाइट से खुलेगा व डाउनलोड होगा';
+        if (pdfRem) pdfRem.classList.add('hidden');
       }
       openModal('note-modal');
     }
@@ -3637,6 +3883,21 @@ service cloud.firestore {
         pw.classList.add('hidden');
       }
       if (n.photoAutoCleared && !n.photo && n.link) { /* Drive link stays forever */ }
+      if (activeNvPdfBlobUrl) { URL.revokeObjectURL(activeNvPdfBlobUrl); activeNvPdfBlobUrl = ''; }
+      const upPdfWrap = document.getElementById('nv-uploaded-pdf-wrap');
+      const upPdfFrame = document.getElementById('nv-uploaded-pdf-frame');
+      const upPdfMsg = document.getElementById('nv-uploaded-pdf-msg');
+      if (upPdfFrame) { upPdfFrame.src = ''; upPdfFrame.classList.add('hidden'); }
+      if (upPdfMsg) upPdfMsg.classList.add('hidden');
+      if (n.pdfChunks > 0 && upPdfWrap) {
+        activeNvPdfMeta = { id: n.id, chunks: n.pdfChunks, name: n.pdfName || 'notes.pdf' };
+        const nameEl = document.getElementById('nv-uploaded-pdf-name');
+        if (nameEl) nameEl.textContent = `${n.pdfName || 'notes.pdf'} (${formatFileKB(n.pdfSize)})`;
+        upPdfWrap.classList.remove('hidden');
+      } else if (upPdfWrap) {
+        activeNvPdfMeta = null;
+        upPdfWrap.classList.add('hidden');
+      }
       document.getElementById('nv-content').textContent = n.content;
       document.getElementById('nv-date').textContent = `अंतिम अपडेट: ${n.updatedAt || '-'}`;
       const lw = document.getElementById('nv-link-wrap');
@@ -4263,17 +4524,46 @@ service cloud.firestore {
       saveState(); closeModal('mark-modal'); renderMarks(); showToast('टेस्ट परिणाम जुड़ गया!');
     });
 
-    document.getElementById('note-form').addEventListener('submit', e => {
+    document.getElementById('note-form').addEventListener('submit', async e => {
       e.preventDefault();
       const id = document.getElementById('note-id').value;
+      const prevNote = id ? state.notes.find(n => n.id === id) : null;
+      const noteId = id || ('n_' + Date.now());
+      let pdfName = prevNote ? (prevNote.pdfName || '') : '';
+      let pdfSize = prevNote ? (prevNote.pdfSize || 0) : 0;
+      let pdfChunks = prevNote ? (prevNote.pdfChunks || 0) : 0;
+
+      if (pendingNotePdf && pendingNotePdf.removed) {
+        await syncNotePdfToCloud(noteId, '', '', 0);
+        pdfName = ''; pdfSize = 0; pdfChunks = 0;
+      } else if (pendingNotePdf && pendingNotePdf.changed && pendingNotePdf.dataUrl) {
+        if (!fbConnected || !fbDb) {
+          showToast('डायरेक्ट PDF सेव करने के लिए Firebase कनेक्ट होना ज़रूरी है।', 'error');
+          return;
+        }
+        showToast('PDF अपलोड हो रहा है, कृपया 2 सेकंड रुकें...');
+        try {
+          pdfChunks = await syncNotePdfToCloud(noteId, pendingNotePdf.dataUrl, pendingNotePdf.name, pendingNotePdf.size);
+          pdfName = pendingNotePdf.name;
+          pdfSize = pendingNotePdf.size;
+        } catch (err) {
+          console.warn('PDF upload failed:', err);
+          showToast('PDF अपलोड नहीं हो सका। 1 MB से छोटा PDF या Drive लिंक आज़माएँ।', 'error');
+          return;
+        }
+      }
+
       const data = {
-        id: id || ('n_' + Date.now()), title: document.getElementById('note-title').value.trim(),
+        id: noteId, title: document.getElementById('note-title').value.trim(),
         className: document.getElementById('note-class').value, subject: document.getElementById('note-subject').value,
         content: document.getElementById('note-content').value.trim(), link: document.getElementById('note-link').value.trim(),
-        photo: pendingNotePhoto || '', pinned: document.getElementById('note-pinned').checked, updatedAt: todayISO(), updatedAtMs: Date.now()
+        photo: pendingNotePhoto || '', pinned: document.getElementById('note-pinned').checked,
+        pdfName, pdfSize, pdfChunks,
+        updatedAt: todayISO(), updatedAtMs: Date.now()
       };
       if (id) { const idx = state.notes.findIndex(n => n.id === id); if (idx >= 0) state.notes[idx] = data; showToast('नोट्स अपडेट हो गया!'); }
-      else { state.notes.unshift(data); showToast('नया नोट्स जुड़ गया!'); }
+      else { state.notes.unshift(data); showToast(pdfChunks > 0 ? 'नोट्स और PDF सेव हो गए!' : 'नया नोट्स जुड़ गया!'); }
+      pendingNotePdf = null;
       saveState();
       syncNotePhotoToCloud(data.id, data.photo);
       closeModal('note-modal'); renderAll();
@@ -4331,7 +4621,7 @@ service cloud.firestore {
         });
       }
       else if (action === 'edit-note') { const n = state.notes.find(x => x.id === id); if (n) openNoteModal(n); }
-      else if (action === 'delete-note') askConfirm('नोट्स हटाएँ?', 'क्या आप वाकई यह नोट्स हटाना चाहते हैं?', () => { state.notes = state.notes.filter(n => n.id !== id); saveState(); syncNotePhotoToCloud(id, ''); renderAll(); showToast('नोट्स हटाया गया।'); });
+      else if (action === 'delete-note') askConfirm('नोट्स हटाएँ?', 'क्या आप वाकई यह नोट्स हटाना चाहते हैं?', () => { state.notes = state.notes.filter(n => n.id !== id); saveState(); syncNotePhotoToCloud(id, ''); syncNotePdfToCloud(id, '', '', 0).catch(() => {}); renderAll(); showToast('नोट्स हटाया गया।'); });
       else if (action === 'delete-mark') { state.marks = state.marks.filter(m => m.id !== id); saveState(); renderMarks(); showToast('रिजल्ट हटाया गया।'); }
       else if (action === 'delete-notice') { state.notices = state.notices.filter(n => n.id !== id); saveState(); renderAll(); showToast('सूचना हटाई गई।'); }
       else if (action === 'delete-slot') { state.timetable = (state.timetable || []).filter(t => t.id !== id); saveState(); renderTimetable(); showToast('बैच हटाया गया।'); }
@@ -4496,6 +4786,7 @@ service cloud.firestore {
         const now = new Date();
         const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
         state.settings.monthLabel = `${months[next.getMonth()]} ${next.getFullYear()}`;
+        state.settings.lastAutoMonthKey = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
         state.students.forEach(s => {
           s.prevDue = getStudentRemainingDue(s);
           s.paidFee = 0;
@@ -4915,7 +5206,7 @@ service cloud.firestore {
     let activeHubClass = '10';
 
     function updateDashboardClassCards() {
-      ['8', '9', '10'].forEach(cls => {
+      ['8', '9', '10', '12'].forEach(cls => {
         const stus = state.students.filter(s => String(s.className) === cls);
         const notes = state.notes.filter(n => String(n.className) === cls || n.className === 'all');
         let paid = 0, due = 0;
@@ -4994,7 +5285,7 @@ service cloud.firestore {
           </div>
         </div>
       `).join('');
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSmooth();
     }
 
     document.querySelectorAll('[data-open-classhub]').forEach(btn => {
@@ -5066,6 +5357,140 @@ service cloud.firestore {
     });
     document.querySelectorAll('[data-fee-mode-tab]').forEach(btn => {
       btn.addEventListener('click', () => setFeeModalMode(btn.dataset.feeModeTab));
+    });
+    document.getElementById('toggle-auto-monthly-fee')?.addEventListener('change', e => {
+      state.settings.autoMonthlyFee = e.target.checked;
+      saveState();
+      showToast(e.target.checked ? 'ऑटो मासिक फीस रोलओवर चालू है।' : 'ऑटो मासिक फीस रोलओवर बंद कर दिया गया।');
+    });
+    document.getElementById('note-pdf-input')?.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        e.target.value = '';
+        return showToast('कृपया केवल PDF फ़ाइल चुनें।', 'error');
+      }
+      if (file.size > PDF_MAX_BYTES) {
+        e.target.value = '';
+        const st = document.getElementById('note-pdf-status');
+        if (st) st.textContent = `❌ ${formatFileKB(file.size)} — 1 MB से बड़ा है! छोटा PDF चुनें या Drive लिंक डालें।`;
+        return showToast('PDF 1 MB से बड़ा है! 1 MB से छोटा चुनें या Google Drive लिंक डालें।', 'error');
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        pendingNotePdf = { dataUrl: ev.target.result, name: file.name, size: file.size, changed: true, removed: false };
+        const st = document.getElementById('note-pdf-status');
+        if (st) st.textContent = `✅ तैयार: ${file.name} (${formatFileKB(file.size)})`;
+        document.getElementById('btn-remove-note-pdf')?.classList.remove('hidden');
+        showToast('PDF तैयार है! अब “सेव करें” दबाएँ।');
+      };
+      reader.onerror = () => showToast('PDF पढ़ने में समस्या आई।', 'error');
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-remove-note-pdf')?.addEventListener('click', () => {
+      pendingNotePdf = { dataUrl: '', name: '', size: 0, changed: false, removed: true };
+      const inp = document.getElementById('note-pdf-input');
+      if (inp) inp.value = '';
+      const st = document.getElementById('note-pdf-status');
+      if (st) st.textContent = 'PDF हटाने के लिए सेव करें दबाएँ।';
+      document.getElementById('btn-remove-note-pdf')?.classList.add('hidden');
+    });
+
+    document.getElementById('btn-nv-open-pdf')?.addEventListener('click', async () => {
+      if (!activeNvPdfMeta) return;
+      const msg = document.getElementById('nv-uploaded-pdf-msg');
+      const frame = document.getElementById('nv-uploaded-pdf-frame');
+      try {
+        if (msg) { msg.textContent = 'PDF लोड हो रहा है...'; msg.classList.remove('hidden'); }
+        if (!activeNvPdfBlobUrl) activeNvPdfBlobUrl = await fetchNotePdfBlobUrl(activeNvPdfMeta.id, activeNvPdfMeta.chunks);
+        if (frame) { frame.src = activeNvPdfBlobUrl; frame.classList.remove('hidden'); }
+        if (msg) msg.classList.add('hidden');
+        window.open(activeNvPdfBlobUrl, '_blank', 'noopener,noreferrer');
+      } catch (err) {
+        if (msg) { msg.textContent = 'PDF लोड नहीं हो सका: ' + (err.message || ''); msg.classList.remove('hidden'); }
+        showToast('PDF खोलने में त्रुटि।', 'error');
+      }
+    });
+
+    document.getElementById('btn-nv-dl-pdf')?.addEventListener('click', async () => {
+      if (!activeNvPdfMeta) return;
+      const msg = document.getElementById('nv-uploaded-pdf-msg');
+      try {
+        if (msg) { msg.textContent = 'डाउनलोड तैयार हो रहा है...'; msg.classList.remove('hidden'); }
+        if (!activeNvPdfBlobUrl) activeNvPdfBlobUrl = await fetchNotePdfBlobUrl(activeNvPdfMeta.id, activeNvPdfMeta.chunks);
+        const a = document.createElement('a');
+        a.href = activeNvPdfBlobUrl;
+        a.download = activeNvPdfMeta.name || 'notes.pdf';
+        a.click();
+        if (msg) msg.classList.add('hidden');
+        showToast('PDF डाउनलोड शुरू हो गया!');
+      } catch (err) {
+        if (msg) { msg.textContent = 'डाउनलोड त्रुटि: ' + (err.message || ''); msg.classList.remove('hidden'); }
+        showToast('PDF डाउनलोड नहीं हो सका।', 'error');
+      }
+    });
+    document.querySelectorAll('.note-cls-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cf = document.getElementById('note-class-filter');
+        const sf = document.getElementById('note-subject-filter');
+        if (cf) cf.value = btn.dataset.noteClsPill;
+        if (sf) sf.value = 'all';
+        renderNotes();
+      });
+    });
+
+    document.getElementById('note-subject-pills')?.addEventListener('click', e => {
+      const delBtn = e.target.closest('[data-del-class-subj]');
+      if (delBtn) {
+        const cls = document.getElementById('note-class-filter').value;
+        const subName = delBtn.dataset.delClassSubj;
+        if (cls === 'all') return;
+        askConfirm('विषय हटाएँ?', `कक्षा ${cls} की सूची से “${subName}” विषय हटा दिया जाएगा (अंदर के नोट्स सुरक्षित रहेंगे)।`, () => {
+          const key = String(cls);
+          if (state.settings.classSubjects && Array.isArray(state.settings.classSubjects[key])) {
+            state.settings.classSubjects[key] = state.settings.classSubjects[key].filter(x => x !== subName);
+          }
+          if (document.getElementById('note-subject-filter').value === subName) {
+            document.getElementById('note-subject-filter').value = 'all';
+          }
+          saveState(); renderNotes(); showToast(`“${subName}” विषय सूची से हटा दिया गया।`);
+        });
+        return;
+      }
+      if (e.target.closest('#btn-quick-note-in-subj')) {
+        openNoteModal();
+        return;
+      }
+      const pill = e.target.closest('[data-note-subj-pill]');
+      if (pill) {
+        document.getElementById('note-subject-filter').value = pill.dataset.noteSubjPill;
+        renderNotes();
+      }
+    });
+
+    document.getElementById('btn-add-class-subject')?.addEventListener('click', () => {
+      const cls = document.getElementById('note-class-filter').value;
+      if (cls === 'all') return showToast('पहले ऊपर कोई कक्षा (जैसे कक्षा 10) चुनें।', 'error');
+      const inp = document.getElementById('new-subject-input');
+      const name = (inp?.value || '').trim();
+      if (!name) return showToast('कृपया विषय का नाम लिखें।', 'error');
+      if (!state.settings.classSubjects) state.settings.classSubjects = {};
+      const key = String(cls);
+      if (!Array.isArray(state.settings.classSubjects[key])) state.settings.classSubjects[key] = [];
+      const existing = getClassSubjects(key);
+      if (!existing.includes(name)) state.settings.classSubjects[key].push(name);
+      if (inp) inp.value = '';
+      document.getElementById('note-subject-filter').value = name;
+      saveState(); renderNotes(); showToast(`कक्षा ${cls} में “${name}” विषय जुड़ गया!`);
+    });
+
+    document.getElementById('new-subject-input')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-add-class-subject')?.click(); }
+    });
+
+    document.getElementById('note-class')?.addEventListener('change', e => {
+      syncNoteSubjectSelects(e.target.value, document.getElementById('note-subject')?.value || '');
     });
 </script>
   <!-- 1-10 Date Fee Reminder Queue Modal -->
