@@ -2034,6 +2034,7 @@ service cloud.firestore {
           homework: state.homework || [],
           timetable: state.timetable || [],
           notices: state.notices,
+          reminderLogs: state.reminderLogs || {},
           updatedAt: new Date().toISOString()
         }, { merge: true }).catch(err => {
           console.warn('Firestore save failed:', err);
@@ -2160,7 +2161,8 @@ service cloud.firestore {
                 syllabus: Array.isArray(d.syllabus) ? d.syllabus : [],
                 homework: Array.isArray(d.homework) ? d.homework : DEFAULT_STATE.homework,
                 timetable: Array.isArray(d.timetable) ? d.timetable : DEFAULT_STATE.timetable,
-                notices: Array.isArray(d.notices) ? d.notices : []
+                notices: Array.isArray(d.notices) ? d.notices : [],
+                reminderLogs: d.reminderLogs && typeof d.reminderLogs === 'object' ? d.reminderLogs : (state.reminderLogs || {})
               };
               mergeNotePhotos();
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -2389,8 +2391,16 @@ service cloud.firestore {
       return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
     }
 
+    let currentRemListFilter = 'all'; // 'all' | 'sent' | 'pending'
+
     function getRemLogKey(stuId, stage = currentRemStage) {
-      return `${stage}_${stuId}`;
+      const mKey = (typeof getCurrentMonthKey === 'function') ? getCurrentMonthKey() : todayISO().slice(0, 7);
+      return `${mKey}_${stage}_${stuId}`;
+    }
+
+    function getRemSentDate(stuId, stage = currentRemStage) {
+      const logs = state.reminderLogs || {};
+      return logs[getRemLogKey(stuId, stage)] || logs[`${stage}_${stuId}`] || '';
     }
 
     function renderFeeScheduleBanner() {
@@ -2438,34 +2448,58 @@ service cloud.firestore {
     }
 
     function renderReminderQueue() {
-      const today = todayISO();
-      const logs = state.reminderLogs || {};
       const unpaid = state.students.filter(s => getStudentRemainingDue(s) > 0);
-      const sentCount = unpaid.filter(s => logs[getRemLogKey(s.id, currentRemStage)] === today).length;
-      const withPhonePending = unpaid.filter(s => String(s.phone || '').replace(/\D/g, '').length >= 10 && logs[getRemLogKey(s.id, currentRemStage)] !== today);
+      const sentList = unpaid.filter(s => Boolean(getRemSentDate(s.id, currentRemStage)));
+      const pendingList = unpaid.filter(s => !getRemSentDate(s.id, currentRemStage));
+      const withPhonePending = pendingList.filter(s => String(s.phone || '').replace(/\D/g, '').length >= 10);
       const stageTxt = currentRemStage === '9' ? '9 तारीख (अंतिम चेतावनी)' : `${currentRemStage} तारीख का रिमाइंडर`;
       document.getElementById('rem-modal-sub').textContent = `${stageTxt} • ${state.settings.monthLabel || ''}`;
-      document.getElementById('rem-stats').textContent = `कुल बकाया: ${unpaid.length} • आज भेजा गया: ${sentCount} • WhatsApp बाकी: ${withPhonePending.length}`;
+      document.getElementById('rem-stats').textContent = `कुल बकाया: ${unpaid.length} • ✅ भेजा गया: ${sentList.length} • ⏳ बाकी: ${pendingList.length} (नंबर वाले: ${withPhonePending.length})`;
+
+      document.querySelectorAll('.rem-filter-btn').forEach(btn => {
+        const key = btn.dataset.remFilter;
+        const active = key === currentRemListFilter;
+        if (key === 'all') btn.textContent = `सभी (${unpaid.length})`;
+        else if (key === 'sent') btn.textContent = `✅ भेजे गए (${sentList.length})`;
+        else btn.textContent = `⏳ बाकी (${pendingList.length})`;
+        btn.className = active
+          ? (key === 'sent'
+              ? 'rem-filter-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm'
+              : key === 'pending'
+                ? 'rem-filter-btn py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm'
+                : 'rem-filter-btn py-1.5 rounded-lg text-xs font-bold bg-blue-900 text-white shadow-sm')
+          : 'rem-filter-btn py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white';
+      });
+
       const listEl = document.getElementById('rem-queue-list');
       if (!unpaid.length) {
         listEl.innerHTML = '<div class="text-center py-8 text-sm text-emerald-700 font-semibold">🎉 बधाई हो! इस महीने किसी छात्र की फीस बकाया नहीं है।</div>';
         return;
       }
-      listEl.innerHTML = unpaid.map(s => {
+      const shown = currentRemListFilter === 'sent' ? sentList : (currentRemListFilter === 'pending' ? pendingList : unpaid);
+      if (!shown.length) {
+        listEl.innerHTML = currentRemListFilter === 'sent'
+          ? '<div class="text-center py-6 text-xs text-slate-500 font-medium">अभी तक इस तारीख का कोई रिमाइंडर नहीं भेजा गया है।</div>'
+          : '<div class="text-center py-6 text-xs text-emerald-700 font-semibold">✅ बहुत बढ़िया! सभी बकाया छात्रों को रिमाइंडर भेजा जा चुका है।</div>';
+        return;
+      }
+      listEl.innerHTML = shown.map(s => {
         const due = getStudentRemainingDue(s);
         const monthly = Number(s.monthlyFee || 0);
         const prevDue = Number(s.prevDue || 0);
         const wa = buildWhatsAppUrl(s, currentRemStage);
-        const sentToday = logs[getRemLogKey(s.id, currentRemStage)] === today;
+        const sentDate = getRemSentDate(s.id, currentRemStage);
+        const isSent = Boolean(sentDate);
         return `
-          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${sentToday ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200'}">
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${isSent ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200'}">
             <div class="min-w-0">
               <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(s.name)} <span class="text-xs font-normal text-slate-500">(कक्षा ${escapeHtml(s.className)})</span></p>
               <p class="text-xs text-slate-600">कुल बकाया: <strong class="text-rose-600">₹${due}</strong> (मासिक ₹${monthly} + पिछला ड्यूज ₹${prevDue})</p>
+              <p class="text-[11px] font-semibold mt-0.5 ${isSent ? 'text-emerald-700' : 'text-amber-700'}">${isSent ? `✅ भेजा गया (${escapeHtml(sentDate)})` : '⏳ अभी भेजना बाकी है'}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              ${sentToday ? '<span class="text-[11px] font-bold text-emerald-700">✅ भेजा गया</span>' : ''}
-              ${wa ? `<a href="${wa}" target="_blank" rel="noopener noreferrer" data-rem-send="${escapeHtml(s.id)}" class="px-3 py-1.5 rounded-lg ${sentToday ? 'bg-slate-200 text-slate-700' : (currentRemStage === '9' ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white')} text-xs font-semibold">WhatsApp</a>` : '<span class="text-[11px] text-slate-400">नंबर जोड़ें</span>'}
+            <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+              <button type="button" data-rem-toggle="${escapeHtml(s.id)}" title="हाथ से मार्क/अनमार्क करें" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${isSent ? 'bg-white border-slate-300 text-slate-600 hover:bg-slate-100' : 'bg-blue-50 border-blue-200 text-blue-900 hover:bg-blue-100'}">${isSent ? '↩ हटाएँ' : '✓ मार्क'}</button>
+              ${wa ? `<a href="${wa}" target="_blank" rel="noopener noreferrer" data-rem-send="${escapeHtml(s.id)}" class="px-3 py-1 rounded-lg ${isSent ? 'bg-slate-200 text-slate-700' : (currentRemStage === '9' ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white')} text-xs font-semibold">WhatsApp</a>` : '<span class="text-[11px] text-slate-400">नंबर जोड़ें</span>'}
             </div>
           </div>
         `;
@@ -3081,7 +3115,7 @@ service cloud.firestore {
             <td class="px-4 py-3 text-right font-semibold text-emerald-700 tabular-nums">${formatINR(p)}</td>
             <td class="px-4 py-3 text-right font-bold ${due > 0 ? 'text-rose-600' : 'text-slate-400'} tabular-nums">${formatINR(due)}</td>
             <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(s.lastPaymentDate || '—')}</td>
-            <td class="px-4 py-3">${feeStatusBadge(getFeeStatus(s))}</td>
+            <td class="px-4 py-3">${feeStatusBadge(getFeeStatus(s))}${due > 0 ? `<div class="text-[10px] font-semibold mt-1 ${getRemSentDate(s.id, '1') ? 'text-emerald-700' : 'text-amber-700'}">1 ता. WA: ${getRemSentDate(s.id, '1') ? '✅ भेजा' : '⏳ बाकी'}</div>` : ''}</td>
             <td class="px-4 py-3 text-right whitespace-nowrap">
               <button data-action="fee-update" data-id="${escapeHtml(s.id)}" class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold mr-1">अपडेट फीस</button>
               <button data-action="pay" data-id="${escapeHtml(s.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold mr-1">भुगतान</button>
@@ -4998,7 +5032,7 @@ service cloud.firestore {
     document.getElementById('btn-send-next-rem')?.addEventListener('click', () => {
       const today = todayISO();
       const logs = state.reminderLogs || {};
-      const next = state.students.find(s => getStudentRemainingDue(s) > 0 && String(s.phone || '').replace(/\D/g, '').length >= 10 && logs[getRemLogKey(s.id, currentRemStage)] !== today);
+      const next = state.students.find(s => getStudentRemainingDue(s) > 0 && String(s.phone || '').replace(/\D/g, '').length >= 10 && !getRemSentDate(s.id, currentRemStage));
       if (!next) return showToast(`सभी बकाया पेरेंट्स को ${currentRemStage} तारीख वाला रिमाइंडर भेजा जा चुका है!`);
       const url = buildWhatsAppUrl(next, currentRemStage);
       if (!state.reminderLogs) state.reminderLogs = {};
@@ -5520,6 +5554,32 @@ service cloud.firestore {
     document.getElementById('note-class')?.addEventListener('change', e => {
       syncNoteSubjectSelects(e.target.value, document.getElementById('note-subject')?.value || '');
     });
+    document.getElementById('rem-filter-bar')?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-rem-filter]');
+      if (!btn) return;
+      currentRemListFilter = btn.dataset.remFilter;
+      renderReminderQueue();
+    });
+
+    document.getElementById('rem-queue-list')?.addEventListener('click', e => {
+      const tgl = e.target.closest('[data-rem-toggle]');
+      if (!tgl) return;
+      const sid = tgl.dataset.remToggle;
+      if (!state.reminderLogs) state.reminderLogs = {};
+      const key = getRemLogKey(sid, currentRemStage);
+      const oldKey = `${currentRemStage}_${sid}`;
+      if (getRemSentDate(sid, currentRemStage)) {
+        delete state.reminderLogs[key];
+        delete state.reminderLogs[oldKey];
+        showToast('भेजे गए से हटाकर बाकी लिस्ट में डाल दिया गया।');
+      } else {
+        state.reminderLogs[key] = todayISO();
+        showToast('✅ भेजा गया मार्क हो गया!');
+      }
+      saveState();
+      renderReminderQueue();
+      if (typeof renderFees === 'function') renderFees();
+    });
 </script>
   <!-- 1-10 Date Fee Reminder Queue Modal -->
   <div id="reminder-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
@@ -5551,6 +5611,11 @@ service cloud.firestore {
         <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
           <p class="text-xs text-amber-900"><strong>नोट:</strong> फ्री WhatsApp में हर मैसेज टैप करके भेजना सुरक्षित है (अकाउंट ब्लॉक नहीं होता)।</p>
           <button type="button" id="btn-send-next-rem" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">अगला WhatsApp भेजें ▶</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl" id="rem-filter-bar">
+          <button type="button" data-rem-filter="all" class="rem-filter-btn py-1.5 rounded-lg text-xs font-bold bg-blue-900 text-white shadow-sm">सभी (0)</button>
+          <button type="button" data-rem-filter="sent" class="rem-filter-btn py-1.5 rounded-lg text-xs font-bold text-emerald-800 hover:bg-white">✅ भेजे गए (0)</button>
+          <button type="button" data-rem-filter="pending" class="rem-filter-btn py-1.5 rounded-lg text-xs font-bold text-rose-700 hover:bg-white">⏳ बाकी (0)</button>
         </div>
         <div id="rem-queue-list" class="space-y-2"></div>
       </div>
