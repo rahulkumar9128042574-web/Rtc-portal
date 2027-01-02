@@ -2739,16 +2739,44 @@ service cloud.firestore {
       pruneExpiredQuizzes(false);
       pruneExpiredNotePhotos(false);
       const myQuizzes = (state.quizzes || []).filter(qz => String(qz.className) === String(stu.className));
-      document.getElementById('stab-quiz').innerHTML = myQuizzes.length ? myQuizzes.map(qz => `
+      const myAttempts = (state.quizAttempts || []).filter(a => String(a.studentId) === String(stu.id));
+      const quizCardsHtml = myQuizzes.length ? myQuizzes.map(qz => {
+        const lastTry = myAttempts.find(a => String(a.quizId) === String(qz.id));
+        const tryBadge = lastTry
+          ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${lastTry.pct >= 60 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">पिछला स्कोर: ${lastTry.score}/${lastTry.total} (${lastTry.pct}%)</span>`
+          : '';
+        return `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-3">
-          <div>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-800">${escapeHtml(qz.subject)}</span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-800">${escapeHtml(qz.subject)}</span>
+              ${tryBadge}
+            </div>
             <h4 class="font-bold text-slate-900 text-sm mt-1">${escapeHtml(qz.title)}</h4>
             <p class="text-xs text-slate-500">${(qz.questions || []).length} प्रश्न</p>
           </div>
-          <button data-action="play-quiz" data-id="${escapeHtml(qz.id)}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">क्विज़ शुरू करें</button>
-        </div>
-      `).join('') : '<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500">आपकी कक्षा के लिए अभी कोई क्विज़ नहीं है।</div>';
+          <button data-action="play-quiz" data-id="${escapeHtml(qz.id)}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">${lastTry ? 'फिर से दें' : 'क्विज़ शुरू करें'}</button>
+        </div>`;
+      }).join('') : '<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500">आपकी कक्षा के लिए अभी कोई क्विज़ नहीं है।</div>';
+      const myHistoryHtml = myAttempts.length ? `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5 mt-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-900">🏆 मेरे क्विज़ रिजल्ट (Score Record)</h4>
+            <span class="text-[11px] font-semibold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded-full">${myAttempts.length} बार</span>
+          </div>
+          <div class="divide-y divide-slate-100 text-xs">
+            ${myAttempts.slice(0, 20).map(a => `
+              <div class="py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-800 truncate">${escapeHtml(a.quizTitle || 'क्विज़')}</p>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(a.date || '')}</p>
+                </div>
+                <span class="font-bold px-2.5 py-1 rounded-lg tabular-nums shrink-0 ${a.pct >= 75 ? 'bg-emerald-50 text-emerald-700' : (a.pct >= 40 ? 'bg-amber-50 text-amber-800' : 'bg-rose-50 text-rose-700')}">${a.score} / ${a.total} (${a.pct}%)</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>` : '';
+      document.getElementById('stab-quiz').innerHTML = quizCardsHtml + myHistoryHtml;
 
       // Homework for Student's Class
       const myHw = (state.homework || []).filter(h => String(h.className) === String(stu.className));
@@ -4267,7 +4295,12 @@ service cloud.firestore {
       }
       document.getElementById('qp-score').textContent = `आपका स्कोर: ${score} / ${total} (${pct}%)`;
       document.getElementById('btn-submit-quiz').classList.add('hidden');
-      showToast(`स्कोर: ${score} / ${total} (${pct}%)`);
+      const qpBodyScroll = document.getElementById('qp-body');
+      if (qpBodyScroll) qpBodyScroll.scrollTop = 0;
+      if (currentUser && currentUser.role === 'student' && typeof renderStudentPortal === 'function') {
+        renderStudentPortal();
+      }
+      showToast(`🎉 आपका रिजल्ट: ${score} / ${total} (${pct}%)`);
     });
 
     document.getElementById('hw-form').addEventListener('submit', e => {
